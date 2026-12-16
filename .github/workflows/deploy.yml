@@ -1,0 +1,35 @@
+name: Deploy MIZAN
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          unzip -o MIZAN.zip -d extracted
+          APP_DIR=$(dirname "$(find extracted -name index.html -type f | head -n 1)")
+          mkdir -p public
+          cp -a "$APP_DIR"/. public/
+          test -f public/index.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - uses: actions/deploy-pages@v4
